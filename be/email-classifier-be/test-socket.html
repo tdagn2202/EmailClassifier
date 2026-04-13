@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket.IO Test Client</title>
+    <!-- Tải thư viện socket.io-client từ CDN -->
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        #messages { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; background: #f9f9f9; }
+        .log { margin-bottom: 5px; padding: 5px; border-bottom: 1px solid #eee; }
+        .connect { color: green; font-weight: bold; }
+        .disconnect { color: red; font-weight: bold; }
+        .data { color: blue; }
+    </style>
+</head>
+<body>
+    <h2>Kiểm thử Workflow Socket</h2>
+    <p>Trạng thái kết nối: <span id="status" style="color: red; font-weight: bold;">Chưa kết nối</span></p>
+    
+    <div id="messages"></div>
+
+    <script>
+        const socket = io('http://localhost:3000'); // Port mặc định của NestJS
+
+        const messagesDiv = document.getElementById('messages');
+        const statusSpan = document.getElementById('status');
+
+        function logMessage(text, className) {
+            const div = document.createElement('div');
+            div.className = `log ${className}`;
+            const time = new Date().toLocaleTimeString();
+            div.innerText = `[${time}] ${text}`;
+            messagesDiv.appendChild(div);
+            // Cuộn xuống cuối
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        socket.on('connect', () => {
+            statusSpan.innerText = 'Đã kết nối!';
+            statusSpan.style.color = 'green';
+            logMessage(`Đã kết nối tới server với ID: ${socket.id}`, 'connect');
+        });
+
+        socket.on('disconnect', () => {
+            statusSpan.innerText = 'Đã ngắt kết nối';
+            statusSpan.style.color = 'red';
+            logMessage('Mất kết nối tới server!', 'disconnect');
+        });
+
+        // Lắng nghe sự kiện giống như trong workflow.gateway.ts của bạn
+        socket.on('workflow-update', (data) => {
+            console.log('Nhận data:', data);
+            logMessage(`Nhận sự kiện "workflow-update": ${JSON.stringify(data, null, 2)}`, 'data');
+        });
+    </script>
+</body>
+</html>
